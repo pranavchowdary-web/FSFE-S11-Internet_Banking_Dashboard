@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Internet Banking</title>
+  <style>
+    body { margin: 0; font-family: Calibri, Arial, sans-serif; background: #f4f4f4; color: #2d3142; }
+    header { background: #2d3142; color: #fff; padding: 16px; border-bottom: 6px solid #ef8354; }
+    main { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 30px; }
+    section { background: #fff; width: 300px; padding: 20px; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; }
+    .balance { background: #2d3142; color: #fff; text-align: center; }
+    .amount { font-size: 32px; font-weight: bold; color: #ef8354; }
+    label { font-weight: bold; }
+    input { padding: 8px; border: 1px solid #bbb; border-radius: 4px; }
+    button { padding: 10px; border: none; border-radius: 4px; background: #ef8354; color: #fff; font-weight: bold; cursor: pointer; }
+    .error { color: #b42318; min-height: 20px; margin: 0; }
+    .success { color: #067647; font-weight: bold; margin: 0; }
+    ul { padding-left: 18px; margin: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Internet Banking</h1>
+  </header>
+
+  <main>
+    <section class="balance">
+      <h2>Balance</h2>
+      <p id="balance" class="amount">₹25,000</p>
+    </section>
+
+    <section>
+      <h2>Send Money</h2>
+      <form id="transfer">
+        <label for="account">Account Number</label>
+        <input id="account" type="text" pattern="[0-9]{8,12}" required>
+
+        <label for="amount">Amount (₹)</label>
+        <input id="amount" type="number" min="1" required>
+
+        <button type="submit">Send</button>
+      </form>
+      <p id="error" class="error"></p>
+      <p id="message" class="success"></p>
+    </section>
+
+    <section>
+      <h2>History</h2>
+      <ul id="history"></ul>
+    </section>
+  </main>
+
+  <script>
+    let balance = 25000;
+    const form = document.getElementById("transfer");
+    const error = document.getElementById("error");
+    const message = document.getElementById("message");
+    const history = document.getElementById("history");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const account = form.account.value;
+      const amount = Number(form.amount.value);
+
+      if (!/^[0-9]{8,12}$/.test(account)) {
+        error.textContent = "Account number must be 8 to 12 digits.";
+        return;
+      }
+      if (amount <= 0 || amount > balance) {
+        error.textContent = "Enter an amount you can afford.";
+        return;
+      }
+
+      balance = balance - amount;
+      document.getElementById("balance").textContent = "₹" + balance;
+
+      const item = document.createElement("li");
+      item.textContent = `Sent ₹${amount} to ${account}`;
+      history.prepend(item);
+
+      message.textContent = "Transfer successful!";
+      error.textContent = "";
+      form.reset();
+    });
+  </script>
+</body>
+</html>
